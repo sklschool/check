@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ระบบบริหารจัดการโรงเรียน (Supabase)</title>
+    <!-- ตั้งค่า Web App และไอคอนสำหรับหน้าจอโฮม iPhone / iPad -->
+    <meta name="theme-color" content="#117864">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="เช็คชื่อ รร.">
+    <!-- Favicon และ Apple Touch Icon (ระบบจะดึงโลโก้โรงเรียนมาซ้อนเครื่องหมายถูก ✓ ให้อัตโนมัติ) -->
+    <link id="app-favicon" rel="icon" type="image/png" href="https://raw.githubusercontent.com/sklschool/check/6e3b6239bd39916526c0723abc97fc839459bb79/logo.png">
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/sklschool/check/6e3b6239bd39916526c0723abc97fc839459bb79/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1097,6 +1105,122 @@
                 const imgEl = document.getElementById(id);
                 if (imgEl) { imgEl.src = currentLogo; imgEl.style.display = currentLogo ? 'block' : 'none'; }
             });
+            updateFavicon(currentLogo);
+        }
+
+        function updateFavicon(logoUrl) {
+            // ดึงภาพโลโก้โรงเรียนมาวาดบน Canvas แล้วใส่เครื่องหมายถูกสีเขียว (✓) ทับที่มุมขวาล่าง
+            // เพื่อใช้เป็นทั้ง Favicon และ Apple Touch Icon
+            const targetUrl = logoUrl || currentLogo;
+            if (!targetUrl) return;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 180;
+            canvas.height = 180;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const drawCheckmarkBadge = () => {
+                // เงาเบาๆ ใต้ป้ายเครื่องหมายถูก
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 3;
+
+                // วงกลมสีเขียวสดพร้อมขอบสีขาวมุมขวาล่าง
+                ctx.beginPath();
+                ctx.arc(136, 136, 34, 0, Math.PI * 2);
+                ctx.fillStyle = '#16A34A';
+                ctx.fill();
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(136, 136, 34, 0, Math.PI * 2);
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+
+                // เครื่องหมายถูก (✓) สีขาวคมชัด
+                ctx.beginPath();
+                ctx.moveTo(120, 136);
+                ctx.lineTo(131, 147);
+                ctx.lineTo(153, 124);
+                ctx.lineWidth = 8.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+            };
+
+            const applyIconsToHead = (pngDataUrl) => {
+                const fav = document.getElementById('app-favicon');
+                const appleIcon = document.getElementById('apple-touch-icon');
+                if (fav) {
+                    fav.type = 'image/png';
+                    fav.href = pngDataUrl;
+                }
+                if (appleIcon) {
+                    appleIcon.href = pngDataUrl;
+                }
+            };
+
+            const drawFallbackSchoolIcon = () => {
+                // กรณีโหลดรูปโลโก้ไม่ได้ ให้วาดสัญลักษณ์โรงเรียนสีเขียว + เครื่องหมายถูกแทน
+                const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                grad.addColorStop(0, '#1ABC9C');
+                grad.addColorStop(1, '#117864');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.moveTo(90, 34);
+                ctx.lineTo(30, 68);
+                ctx.lineTo(42, 68);
+                ctx.lineTo(42, 130);
+                ctx.lineTo(138, 130);
+                ctx.lineTo(138, 68);
+                ctx.lineTo(150, 68);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#117864';
+                ctx.fillRect(76, 92, 28, 38);
+                drawCheckmarkBadge();
+                applyIconsToHead(canvas.toDataURL('image/png'));
+            };
+
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                try {
+                    // พื้นหลังสีขาวขอบเขียวประจำโรงเรียนเพื่อให้ตราโรงเรียนเด่นชัดบนทุกพื้นหลัง
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, 180, 180);
+
+                    // กรอบเส้นสีเขียวประจำโรงเรียนด้านใน
+                    ctx.strokeStyle = '#117864';
+                    ctx.lineWidth = 10;
+                    ctx.strokeRect(5, 5, 170, 170);
+
+                    // วาดภาพโลโก้โรงเรียนตรงกลาง
+                    const pad = 18;
+                    ctx.drawImage(img, pad, pad, 180 - pad * 2, 180 - pad * 2);
+
+                    // วาดเครื่องหมายถูกสีเขียวทับที่มุมขวาล่าง
+                    drawCheckmarkBadge();
+
+                    applyIconsToHead(canvas.toDataURL('image/png'));
+                } catch (err) {
+                    console.error('วาดไอคอนจากโลโก้โรงเรียนไม่สำเร็จ:', err);
+                    drawFallbackSchoolIcon();
+                }
+            };
+            img.onerror = () => {
+                drawFallbackSchoolIcon();
+            };
+            img.src = targetUrl;
         }
 
         function renderSpecialHolidays() {
@@ -2747,31 +2871,45 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async function(e) {
-                const rows = e.target.result.split('\n'); let newStudents = [];
+                const rows = e.target.result.split(/\r?\n/);
+                const studentMap = new Map(); // ใช้ Map เพื่อตัดรหัสนักเรียนซ้ำภายในไฟล์ CSV เดียวกัน
                 let missingClasses = new Set();
                 
                 for (let i = 1; i < rows.length; i++) {
+                    if (!rows[i].trim()) continue;
                     let cols = rows[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-                    if (cols.length >= 4 && cols[0]) {
+                    if (cols.length >= 4 && cols[0] && cols[1]) {
+                        const studentCode = cols[1];
                         const className = cols[3];
-                        if (!allClasses.includes(className)) missingClasses.add(className);
+                        if (className && !allClasses.includes(className)) missingClasses.add(className);
                         let dob = cols.length >= 6 && cols[5] ? cols[5] : null;
                         
-                        newStudents.push({ 
-                            student_number: parseInt(cols[0]), student_code: cols[1], name: cols[2], 
-                            class_name: className, gender: cols[4] || '', birth_date: dob
+                        studentMap.set(studentCode, { 
+                            student_number: parseInt(cols[0], 10),
+                            student_code: studentCode,
+                            name: cols[2], 
+                            class_name: className,
+                            gender: cols[4] || '',
+                            birth_date: dob
                         });
                     }
                 }
+
+                const newStudents = Array.from(studentMap.values());
                 
                 if (missingClasses.size > 0) {
-                    Swal.fire({title: 'กำลังสร้างชั้นเรียนใหม่...', didOpen: () => Swal.showLoading()});
+                    Swal.fire({title: 'กำลังสร้างชั้นเรียนใหม่...', allowOutsideClick: false, didOpen: () => Swal.showLoading()});
                     try {
                         const newClassesToInsert = Array.from(missingClasses).map(c => ({ class_name: c }));
-                        const { error: classError } = await supabaseClient.from('classes').insert(newClassesToInsert);
+                        const { error: classError } = await supabaseClient
+                            .from('classes')
+                            .upsert(newClassesToInsert, { onConflict: 'class_name' });
                         if (classError) throw classError;
                         
-                        Array.from(missingClasses).forEach(c => allClasses.push(c));
+                        Array.from(missingClasses).forEach(c => {
+                            if (!allClasses.includes(c)) allClasses.push(c);
+                        });
+                        allClasses = sortClasses(allClasses);
                         populateDropdowns(); renderClassesManage();
                     } catch (err) {
                         Swal.fire('เกิดข้อผิดพลาดในการสร้างชั้นเรียน', err.message, 'error');
@@ -2780,16 +2918,21 @@
                 }
 
                 if (newStudents.length > 0) {
-                    Swal.fire({title: 'กำลังนำเข้า...', didOpen: () => Swal.showLoading()});
+                    Swal.fire({title: 'กำลังนำเข้าและอัปเดตข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading()});
                     try {
-                        const { error } = await supabaseClient.from('students').insert(newStudents);
+                        // ใช้ upsert โดยอ้างอิงจาก student_code: ถ้ามีรหัสเดิมอยู่แล้วจะอัปเดตข้อมูลให้ ถ้ายังไม่มีจะเพิ่มใหม่
+                        const { error } = await supabaseClient
+                            .from('students')
+                            .upsert(newStudents, { onConflict: 'student_code' });
                         if (error) {
                             if (error.message.includes('birth_date')) throw new Error('เกิดข้อผิดพลาด: โปรดอัปเดต SQL ใน Supabase เพื่อเพิ่มคอลัมน์ birth_date');
                             throw error;
                         }
-                        Swal.fire('สำเร็จ', `นำเข้าทั้งหมด ${newStudents.length} รายการ`, 'success'); 
+                        Swal.fire('สำเร็จ', `นำเข้าและอัปเดตข้อมูลนักเรียนเรียบร้อยแล้ว (${newStudents.length} รายการ)`, 'success'); 
                         renderManageStudentsTable();
                     } catch (err) { Swal.fire('ผิดพลาด', err.message, 'error'); }
+                } else {
+                    Swal.fire('แจ้งเตือน', 'ไม่พบข้อมูลนักเรียนที่ถูกต้องในไฟล์ CSV', 'warning');
                 }
                 event.target.value = '';
             };
@@ -3198,6 +3341,7 @@
                         const imgEl = document.getElementById(id);
                         if (imgEl) { imgEl.src = currentLogo; imgEl.style.display = 'block'; }
                     });
+                    updateFavicon(currentLogo);
                 };
                 reader.readAsDataURL(file);
             }
@@ -3253,6 +3397,9 @@
             }
             container.innerHTML = html; applyTheme(currentTheme, false);
         }
+
+        // สร้าง Favicon และ Apple Touch Icon จากโลโก้โรงเรียนพร้อมเครื่องหมายถูกทันทีที่เปิดหน้าเว็บ
+        updateFavicon(currentLogo);
     </script>
 </body>
 </html>
