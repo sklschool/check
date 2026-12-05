@@ -12,7 +12,7 @@
 "steps": [
 {
 "name": "Update LastKeepAlive in Supabase",
-"run": "NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ); KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4a29qcG1zYWxzdmNwZ2dtemZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1OTc2OTAsImV4cCI6MjEwOTE3MzY5MH0.IsQO0LU--juqm9uTKJcCYeMXHH7OsjmEOzv_FfB0vQY'; curl -f -sS -X POST 'https://lxkojpmsalsvcpggmzfe.supabase.co/rest/v1/settings' -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'Prefer: resolution=merge-duplicates' -d '{"setting_key":"LastKeepAlive","setting_value":"'"$NOW"'"}' && echo "Done: $NOW""
+"run": "jq -n --arg k LastKeepAlive --arg v $(date -u +%Y-%m-%dT%H:%M:%SZ) '{setting_key:$k,setting_value:$v}' | curl -f -sS -X POST 'https://lxkojpmsalsvcpggmzfe.supabase.co/rest/v1/settings' -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4a29qcG1zYWxzdmNwZ2dtemZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1OTc2OTAsImV4cCI6MjEwOTE3MzY5MH0.IsQO0LU--juqm9uTKJcCYeMXHH7OsjmEOzv_FfB0vQY' -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4a29qcG1zYWxzdmNwZ2dtemZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1OTc2OTAsImV4cCI6MjEwOTE3MzY5MH0.IsQO0LU--juqm9uTKJcCYeMXHH7OsjmEOzv_FfB0vQY' -H 'Content-Type: application/json' -H 'Prefer: resolution=merge-duplicates' -d @-"
 }
 ]
 }
